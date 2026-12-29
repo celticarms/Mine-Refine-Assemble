@@ -1,0 +1,20 @@
+Turn mined ore into metal bars, build components, then recover bars from parts you no longer need. You can still craft directly from ore when you're starting out.
+
+[b]Choose how to spend your ore[/b]
+[list]
+[*]Direct crafting uses the vanilla ore amounts. Look for the slower batch recipes marked “Ore x2” or “Ore x10”.
+[*]The smelter processes nine ores at 10 kg per second. Using its bars saves about 15% of the ore needed for the same recipe.
+[*]The refinery handles all 13 ores at 20 kg per second. Using its bars saves about 30%.
+[/list]
+
+[b]Try it with steel plates[/b]
+Two steel plates cost 70 kg of iron ore directly or 34.3 kg of iron bars. Producing those bars takes about 59.5 kg of ore in the smelter or 49 kg in the refinery. Keep leftover bars for the next batch.
+
+[b]Recycle spare components[/b]
+Build the 5 m Disassembler and open Production. Choose a component by its familiar icon. Hover to see the bars you'll recover. Each of the 41 recipes takes one second and returns 80% of the component's bar cost. One steel plate returns 13.72 kg of iron.
+
+[b]Ore progression[/b]
+Start with iron, nickel, silicon, cobalt, copper, chromium, magnesium, lead, and gold. The refinery adds silver, platinum, titanium, and uranium. Each bar has an etched element symbol and a matching inventory label.
+
+[b]Compatibility[/b]
+Made for Space Engineers 2. This mod changes production recipes and machine inventories. Other mods that edit the same definitions may conflict. Back up existing worlds before enabling or removing the mod. Multiplayer has not been verified.

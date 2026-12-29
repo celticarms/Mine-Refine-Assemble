@@ -1,0 +1,20 @@
+/SE2-view.png
+/.se2-tools/
+/MineRefineAssemble/Assets/
+/MineRefineAssemble/Content/
+/MineRefineAssemble/*.vrgproj
+/MineRefineAssemble/thumb.jpg
+/MineRefineAssemble/.*cache
+/Ingot-Preview.png
+*.blend*
+*.lnk
+*.zip
+/Placards*.fbx
+!/Placards.fbx
+/Iron Circuit*/
+/SE2*.ps1
+/Install-SE2Diagnostics.ps1
+/Workshop/Private-test.md
+/Workshop/Release-checklist.txt
+/WorkshopCover.ps1
+/recipes.txt

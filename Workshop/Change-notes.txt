@@ -1,0 +1,10 @@
+Public Workshop release
+• Added ore and bar badges to 36 recipe pairs
+• Shortened the crafting descriptions
+
+Initial release candidate
+• 13 refined bars with engraved icons
+• 36 direct-ore alternatives with vanilla material costs
+• 9 starter ores and 13 refinery ores
+• 41 recovery recipes with vanilla component icons and compact return summaries
+• Dedicated disassembler with a permanent nameplate and two powered displays

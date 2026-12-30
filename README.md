@@ -12,6 +12,10 @@ Choose between crafting directly from ore and refining it into bars first. Look 
 
 Both refined routes use 34.3 kg of iron bars. The smelter handles nine ores. The refinery adds silver, platinum, titanium and uranium and processes ore twice as fast. See [iron costs](Iron-costs.csv) for more examples.
 
+## Find the Disassembler
+
+Open **Build → Blocks → Production → Components** and select the 5 m Disassembler with the green recycling symbol. Connect it to power and open Production to choose a component. Hover over a recipe to see which bars it returns.
+
 ## Build from source
 
 Use Windows, PowerShell 7, Space Engineers 2 and the Space Engineers 2 Mod SDK. The generator reads vanilla definitions and icon artwork from your installations. Generated game files and the published project's Steam identity are excluded from source control.

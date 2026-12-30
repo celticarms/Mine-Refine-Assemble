@@ -3,7 +3,7 @@
 . "$PSScriptRoot\RecoveryIcons.ps1"
 $sm="$ContentRoot\Blocks\Smelter\250"
 $rf="$ContentRoot\Blocks\Refinery\Refinery\750"
-$kindPath="$ContentRoot\UI\Screens\GScreen\Production\Components\Smelter\SmelterBlockKindDefinition.def"
+$productionMenu="$ContentRoot\UI\Screens\GScreen\Production\Components"
 $blockIds=@()
 $kindIds=@()
 $bars=@{}
@@ -49,11 +49,50 @@ function Write-Flow($key,$label,$from,$to,$ticks){
  Save-Definition "$assets\Flow-$key.def" $recipe
  [ordered]@{Key=Get-StableId "entry/$key";Value=$v.Guid}
 }
+function Write-RecyclingBlockIcon {
+ $file='Disassembler_Icon.png'
+ $id=Get-StableId 'Disassembler/menu-icon'
+ $src=[Drawing.Bitmap]::new("$SdkAssets\Blocks\Assembler\Assembler\500\Assembler_500.png")
+ $image=[Drawing.Bitmap]::new(256,256)
+ $g=[Drawing.Graphics]::FromImage($image)
+ $font=[Drawing.FontFamily]::new('Segoe UI Symbol')
+ $symbol=[Drawing.Drawing2D.GraphicsPath]::new()
+ $matrix=[Drawing.Drawing2D.Matrix]::new()
+ $back=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(255,6,29,34))
+ $ink=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(255,108,247,163))
+ try{
+  $g.InterpolationMode='HighQualityBicubic'
+  $g.SmoothingMode='AntiAlias'
+  $g.DrawImage($src,0,0,256,256)
+  $symbol.AddString([string][char]0x267B,$font,0,100,[Drawing.PointF]::Empty,[Drawing.StringFormat]::GenericTypographic)
+  $b=$symbol.GetBounds()
+  $matrix.Translate(17,17)
+  $matrix.Scale(72/$b.Width,68/$b.Height)
+  $matrix.Translate(-$b.Left,-$b.Top)
+  $symbol.Transform($matrix)
+  $g.FillEllipse($back,4,4,98,98)
+  $g.FillPath($ink,$symbol)
+  $image.Save("$assets\$file",[Drawing.Imaging.ImageFormat]::Png)
+ }finally{foreach($obj in $ink,$back,$matrix,$symbol,$font,$g,$image,$src){$obj.Dispose()}}
+ if(!(Test-Path "$assets\$file.meta")){
+  $meta=Read-Definition "$dir\Assets.meta"
+  $meta.'$Value'.InternalItems=@()
+  $meta.'$Value'.AssetID=$id
+  Save-Definition "$assets\$file.meta" $meta
+ }
+ return "{G}$id"
+}
 function Write-Machine($unit,$label,$power,$entries,$allowedIn,$allowedOut,$typeIn,$typeOut){
- $kind=Read-Definition $kindPath.Replace('Smelter','Assembler')
+ # Each production tile has its own group. The kind points back to the group.
+ $group=Read-Definition "$productionMenu\AssemblerBlockGroupDefinition.def"
+ $group.'$Value'.Guid=Get-StableId "$unit/group"
+ $group.'$Value'.Name=$label
+ Save-Definition "$assets\$unit-Group.def" $group
+ $kind=Read-Definition "$productionMenu\Assembler\AssemblerBlockKindDefinition.def"
+ $kind.'$Value'.BlockGroups=@(@{Key=Get-StableId "$unit/group-link";Value=$group.'$Value'.Guid})
  $kind.'$Value'.Guid=Get-StableId "$unit/kind"
  $kind.'$Value'.Name=$label
- $kind.'$Value'.Description=$label
+ $kind.'$Value'.Description='Recycle components into refined bars.'
  Save-Definition "$assets\$unit-Kind.def" $kind
  $list=Read-Definition "$sm\Smelter_ItemRecipesDefinition.def"
  $list.'$Value'.Guid=Get-StableId "$unit/list"
@@ -68,7 +107,7 @@ function Write-Machine($unit,$label,$power,$entries,$allowedIn,$allowedOut,$type
   $types=if($side -eq 'In'){$typeIn}else{$typeOut}
   Write-Derived "_Inventory${side}Definition" @{WhitelistedTypes=$types;WhitelistedItems=New-SetDelta @($ids|Where-Object {$_ -notin $old}) @($old|Where-Object {$_ -notin $ids})}
  }
- Write-Derived '_ProductionPowerableBlockDefinition' @{UIData=@{Name=$label};BlockKind=$kind.'$Value'.Guid}
+ Write-Derived '_ProductionPowerableBlockDefinition' @{UIData=@{Name=$label;Icon=Write-RecyclingBlockIcon};BlockKind=$kind.'$Value'.Guid}
  Write-HousingLabel
  foreach($side in 'Client','Server'){
   $suffix="_${side}Composition"
@@ -135,6 +174,9 @@ Write-Machine Disassembler 'Disassembler' 1600 $reverse $graph.Keys $bars.Keys C
 $blockIds+=Get-StableId "Disassembler/block/_Server"
 $kindIds+=Get-StableId "Disassembler/kind"
 Write-Override (Read-Definition "$ContentRoot\System\Configurations\ProgressionInitialUnlockConfiguration.def") @{Blocks=New-SetDelta $blockIds;BlockKinds=New-SetDelta $kindIds}
+$reward=Read-Definition "$ContentRoot\System\Colonization\Rewards\BlockGroupRewards\ProductionT1_BlockRewardGroupDefinition.def"
+if((Read-MachineBase '_Server').'$Value'.Guid -notin $reward.'$Value'.Blocks.Added){throw 'Assembler reward changed'}
+Write-Override $reward @{Blocks=New-SetDelta $blockIds}
 foreach($prefix in "$sm\Smelter250","$rf\Refinery750"){
  $inDef=Read-Definition "${prefix}_InventoryInDefinition.def"
  $outDef=Read-Definition "${prefix}_InventoryOutDefinition.def"

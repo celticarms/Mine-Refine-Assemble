@@ -1,3 +1,8 @@
+Disassembler build menu
+• Added a separate Disassembler tile under Production → Components with a green recycling icon.
+• Replaced the Assembler description with a summary of component recycling.
+• Included the Disassembler in the same production reward group as the Assembler.
+
 Public Workshop release
 • Added ore and bar badges to 36 recipe pairs
 • Shortened the crafting descriptions

@@ -63,6 +63,20 @@ foreach($suffix in '','_Server','_Client','_ServerComposition','_ClientCompositi
 $panels=(Get-AssetValue 'Disassembler_Server.partialdef').Manipulator._entity.ObjectBuilders.Changed[0].Value.SurfaceStates
 if($panels.Count -ne 2 -or @($panels | Where-Object {$_.Text -ne 'DISASSEMBLER'}).Count){throw 'LCD label'}
 'Passed assembler references and both LCD labels'
+$group=Get-AssetValue 'Disassembler-Group.def'
+$kind=Get-AssetValue 'Disassembler-Kind.def'
+$block=(Get-AssetValue 'Disassembler_ProductionPowerableBlockDefinition.partialdef').Manipulator
+$server=(Get-AssetValue 'Disassembler_Server.partialdef').Manipulator
+$components=(Read-Definition "$productionMenu\..\ComponentsSubcategoryDefinition.def").'$Value'
+$vanillaGroups=Get-ChildItem $productionMenu -Filter '*BlockGroupDefinition.def'|ForEach-Object {(Read-Definition $_.FullName).'$Value'.Guid}
+if($group.Name -ne 'Disassembler' -or $group.Guid -in $vanillaGroups -or $components.Guid -notin $group.Subcategories.Value){throw 'Missing independent Components tile'}
+if($kind.BlockGroups.Count -ne 1 -or $kind.BlockGroups[0].Value -ne $group.Guid -or $block.BlockKind -ne $kind.Guid){throw 'Broken build menu chain'}
+$icon=Get-AssetValue 'Disassembler_Icon.png.meta'
+if($block.UIData.Icon -ne "{G}$($icon.AssetID)" -or !(Test-Path "$assets\Disassembler_Icon.png")){throw 'Missing block icon'}
+$unlock=(Get-AssetValue 'Override-c7b8e669-e76b-4edb-aa18-8067d0340b96.partialdef').Manipulator
+$rewardDelta=(Get-AssetValue "Override-$($reward.'$Value'.Guid).partialdef").Manipulator.Blocks
+if($server.Guid -ne '55d54730-207e-3f7c-368c-2187392be25b' -or $server.Guid -notin $unlock.Blocks.Added -or $kind.Guid -notin $unlock.BlockKinds.Added -or $server.Guid -notin $rewardDelta.Added -or $rewardDelta.Removed.Count){throw 'Disassembler unlock or save compatibility'}
+'Passed independent Disassembler group, icon, prefab ID and unlock links'
 
 foreach($metal in $used.Keys){
  if((Get-AssetValue "Refined$metal.def").Flags -ne 'PresetNormal'){throw "Non-divisible bar $metal"}
